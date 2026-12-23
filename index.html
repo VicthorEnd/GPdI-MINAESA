@@ -456,7 +456,6 @@
                 <th>No</th>
                 <th>Nama Jemaat</th>
                 <th>Tanggal Lahir</th>
-                <th>Keterangan / Wadah</th>
               </tr>
             </thead>
             <tbody id="tabel-ultah-body">
@@ -464,19 +463,16 @@
                 <td>1</td>
                 <td><strong>Bpk. Denny Geraldo Nahusona</strong></td>
                 <td>12 Desember</td>
-                <td>Gembala Sidang</td>
               </tr>
               <tr>
                 <td>2</td>
                 <td><strong>Ibu Maria Tombokan</strong></td>
                 <td>24 Desember</td>
-                <td>Pelwap</td>
               </tr>
               <tr>
                 <td>3</td>
                 <td><strong>Sdr. Kevin Runtuwene</strong></td>
                 <td>28 Desember</td>
-                <td>Pelprap</td>
               </tr>
             </tbody>
           </table>
@@ -600,8 +596,7 @@
         var data = rows.filter(function(r) { return r[0]; }).map(function(r) {
           return {
             nama: r[0] || "-",
-            tanggal: r[1] || "-",
-            wadah: r[2] || "-"
+            tanggal: r[1] || "-"
           };
         });
 
@@ -613,8 +608,7 @@
           tr.innerHTML =
             "<td>" + (index + 1) + "</td>" +
             "<td><strong>" + item.nama + "</strong></td>" +
-            "<td>" + item.tanggal + "</td>" +
-            "<td>" + item.wadah + "</td>";
+            "<td>" + item.tanggal + "</td>";
           tbody.appendChild(tr);
         });
       } catch (err) {
