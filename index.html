@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GPdI MINAESA - Portal Informasi & Kas Jemaat</title>
+  <style>
+    :root {
+      --primary: #0b2e59;
+      --secondary: #154c8c;
+      --accent: #d4af37;
+      --bg-light: #f4f7fb;
+      --text-dark: #1e293b;
+      --green: #15803d;
+      --red: #b91c1c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-light);
+      color: var(--text-dark);
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .bg-watermark {
+      position: fixed;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 340px;
+      max-width: 80vw;
+      opacity: 0.09;
+      filter: blur(2.5px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      text-align: center;
+      padding: 24px 16px 28px;
+      border-bottom: 4px solid var(--accent);
+      position: relative;
+      z-index: 1;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .kop-logo {
+      width: 82px;
+      height: 82px;
+      object-fit: contain;
+      background: white;
+      padding: 6px;
+      border-radius: 16px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+      margin-bottom: 10px;
+    }
+
+    header h1 {
+      font-size: 1.75rem;
+      letter-spacing: 1.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    header p {
+      font-size: 0.92rem;
+      opacity: 0.9;
+      margin-top: 4px;
+    }
+
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 24px 16px 60px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .welcome-box {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .welcome-box h2 {
+      color: var(--primary);
+      font-size: 1.3rem;
+      margin-bottom: 4px;
+    }
+
+    .welcome-box p {
+      color: #475569;
+      font-size: 0.92rem;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 18px;
+    }
+
+    .menu-card {
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid #dbe4f0;
+      border-top: 5px solid var(--primary);
+      border-radius: 14px;
+      padding: 26px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+      box-shadow: 0 4px 12px rgba(11, 46, 89, 0.08);
+    }
+
+    .menu-card:hover {
+      transform: translateY(-4px);
+      border-top-color: var(--accent);
+      box-shadow: 0 10px 22px rgba(11, 46, 89, 0.15);
+    }
+
+    .menu-icon {
+      font-size: 2.5rem;
+      margin-bottom: 12px;
+      display: inline-block;
+    }
+
+    .menu-card h3 {
+      color: var(--primary);
+      font-size: 1.15rem;
+      margin-bottom: 8px;
+    }
+
+    .menu-card p {
+      color: #64748b;
+      font-size: 0.88rem;
+      line-height: 1.4;
+    }
+
+    .page-section {
+      display: none;
+      animation: fadeIn 0.25s ease-in-out;
+    }
+
+    .page-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .btn-back {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-back:hover {
+      background: var(--secondary);
+    }
+
+    .card-panel {
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 14px;
+      padding: 22px 18px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.07);
+      border: 1px solid #e2e8f0;
+    }
+
+    .section-title {
+      color: var(--primary);
+      font-size: 1.35rem;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+
+    .kas-summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .kas-box {
+      padding: 16px;
+      border-radius: 10px;
+      color: white;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .kas-masuk { background: linear-gradient(135deg, #15803d, #22c55e); }
+    .kas-keluar { background: linear-gradient(135deg, #b91c1c, #ef4444); }
+    .kas-akhir { background: linear-gradient(135deg, var(--primary), var(--secondary)); border: 2px solid var(--accent); }
+
+    .kas-box span {
+      font-size: 0.85rem;
+      opacity: 0.95;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .kas-box strong {
+      font-size: 1.3rem;
+      letter-spacing: 0.5px;
+    }
+
+    .table-responsive {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      padding: 12px 10px;
+      text-align: left;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    th {
+      background-color: #eef3f9;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    tr:hover {
+      background-color: #f8fafc;
+    }
+
+    .text-masuk { color: var(--green); font-weight: 600; }
+    .text-keluar { color: var(--red); font-weight: 600; }
+
+    .gembala-profile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 16px 0 24px;
+      border-bottom: 1px solid #e2e8f0;
+      margin-bottom: 20px;
+    }
+
+    .gembala-photo {
+      width: 165px;
+      height: 165px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: 57% 27%;
+      border: 4px solid var(--accent);
+      box-shadow: 0 6px 18px rgba(11, 46, 89, 0.25);
+      margin-bottom: 14px;
+    }
+
+    .gembala-badge {
+      background: var(--primary);
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 20px;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .gembala-name {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .info-list {
+      list-style: none;
+      display: grid;
+      gap: 12px;
+    }
+
+    .info-list li {
+      background: #f8fafc;
+      padding: 14px;
+      border-radius: 10px;
+      border-left: 4px solid var(--primary);
+    }
+
+    .info-list strong {
+      display: block;
+      color: var(--primary);
+      margin-bottom: 3px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 18px;
+      font-size: 0.82rem;
+      color: #64748b;
+      position: relative;
+      z-index: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <img src="logo-gpdi.png" alt="Watermark GPdI" class="bg-watermark" />
+
+  <header>
+    <img src="logo-gpdi.png" alt="Logo GPdI" class="kop-logo" />
+    <h1>GPdI MINAESA</h1>
+    <p>Gereja Pantekosta di Indonesia &bull; Melayani dengan Kasih</p>
+  </header>
+
+  <main>
+    <section id="home-view" class="page-section active">
+      <div class="welcome-box">
+        <h2>Shalom, Selamat Datang Jemaat</h2>
+        <p>Silakan pilih menu informasi di bawah ini</p>
+      </div>
+
+      <div class="menu-grid">
+        <div class="menu-card" onclick="openSection('kas-view')">
+          <span class="menu-icon">💰</span>
+          <h3>Uang Kas Jemaat</h3>
+          <p>Laporan pemasukan, pengeluaran, dan total saldo akhir kas jemaat secara transparan.</p>
+        </div>
+
+        <div class="menu-card" onclick="openSection('ultah-view')">
+          <span class="menu-icon">🎂</span>
+          <h3>Daftar Ulang Tahun</h3>
+          <p>Daftar jemaat yang berulang tahun untuk kita doakan bersama.</p>
+        </div>
+
+        <div class="menu-card" onclick="openSection('info-view')">
+          <span class="menu-icon">⛪</span>
+          <h3>Informasi Gereja</h3>
+          <p>Profil Gembala Sidang, jadwal ibadah rutin, dan pengumuman jemaat.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="kas-view" class="page-section">
+      <button class="btn-back" onclick="openSection('home-view')">&larr; Kembali ke Menu Utama</button>
+      <div class="card-panel">
+        <h2 class="section-title">Laporan Keuangan / Kas Jemaat</h2>
+
+        <div class="kas-summary">
+          <div class="kas-box kas-masuk">
+            <span>Total Keseluruhan Pemasukan</span>
+            <strong id="total-masuk">Rp 0</strong>
+          </div>
+          <div class="kas-box kas-keluar">
+            <span>Total Keseluruhan Pengeluaran</span>
+            <strong id="total-keluar">Rp 0</strong>
+          </div>
+          <div class="kas-box kas-akhir">
+            <span>Total Akhir (Saldo Kas)</span>
+            <strong id="total-akhir">Rp 0</strong>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Keterangan</th>
+                <th>Pemasukan</th>
+                <th>Pengeluaran</th>
+              </tr>
+            </thead>
+            <tbody id="tabel-kas-body">
+              <tr><td colspan="4">Memuat data kas...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="ultah-view" class="page-section">
+      <button class="btn-back" onclick="openSection('home-view')">&larr; Kembali ke Menu Utama</button>
+      <div class="card-panel">
+        <h2 class="section-title">Daftar Ulang Tahun Jemaat</h2>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Nama Jemaat</th>
+                <th>Tanggal Lahir</th>
+                <th>Keterangan / Wadah</th>
+              </tr>
+            </thead>
+            <tbody id="tabel-ultah-body">
+              <tr><td colspan="4">Memuat data ulang tahun...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="info-view" class="page-section">
+      <button class="btn-back" onclick="openSection('home-view')">&larr; Kembali ke Menu Utama</button>
+      <div class="card-panel">
+        <h2 class="section-title">Informasi Gereja</h2>
+
+        <div class="gembala-profile">
+          <img src="gembala.jpg" alt="Gembala Denny Geraldo Nahusona, S.Th." class="gembala-photo" />
+          <span class="gembala-badge">Gembala Sidang</span>
+          <div class="gembala-name">Denny Geraldo Nahusona, S.Th.</div>
+        </div>
+
+        <ul class="info-list">
+          <li>
+            <strong>Ibadah Raya Minggu</strong>
+            Setiap hari Minggu, Pukul 09.00 WITA – Selesai
+          </li>
+          <li>
+            <strong>Ibadah Tengah Minggu / Rumah Tangga</strong>
+            Setiap hari Rabu / Kamis, Pukul 19.00 WITA
+          </li>
+          <li>
+            <strong>Ibadah Pemuda & Remaja (Pelprap)</strong>
+            Setiap hari Sabtu, Pukul 19.00 WITA
+          </li>
+          <li>
+            <strong>Alamat Gereja</strong>
+            GPdI Minaesa
+          </li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    &copy; 2026 GPdI MINAESA &bull; Sistem Informasi Jemaat
+  </footer>
+
+  <script>
+    const URL_CSV_KAS = "";
+    const URL_CSV_ULTAH = "";
+
+    const contohDataKas = [
+      { tanggal: "07 Des 2026", keterangan: "Kolekte Ibadah Raya Minggu", masuk: 1250000, keluar: 0 },
+      { tanggal: "10 Des 2026", keterangan: "Persembahan Persepuluhan Jemaat", masuk: 850000, keluar: 0 },
+      { tanggal: "12 Des 2026", keterangan: "Pembelian Perlengkapan Listrik & Sound", masuk: 0, keluar: 400000 },
+      { tanggal: "14 Des 2026", keterangan: "Kolekte Ibadah Raya Minggu", masuk: 1400000, keluar: 0 },
+      { tanggal: "18 Des 2026", keterangan: "Konsumsi & Dekorasi Natal Jemaat", masuk: 0, keluar: 750000 }
+    ];
+
+    const contohDataUltah = [
+      { nama: "Bpk. Denny Geraldo Nahusona", tanggal: "12 Desember", wadah: "Gembala Sidang" },
+      { nama: "Ibu Maria Tombokan", tanggal: "24 Desember", wadah: "Pelwap" },
+      { nama: "Sdr. Kevin Runtuwene", tanggal: "28 Desember", wadah: "Pelprap" }
+    ];
+
+    function openSection(sectionId) {
+      document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active'));
+      document.getElementById(sectionId).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function formatRupiah(angka) {
+      return "Rp " + Number(angka || 0).toLocaleString("id-ID");
+    }
+
+    function parseCSV(text) {
+      const lines = text.trim().split(/?
+/);
+      return lines.slice(1).map(line => line.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(cell => cell.replace(/^"|"$/g, '').trim()));
+    }
+
+    async function loadKas() {
+      let data = contohDataKas;
+
+      if (URL_CSV_KAS) {
+        try {
+          const res = await fetch(URL_CSV_KAS);
+          const csvText = await res.text();
+          const rows = parseCSV(csvText);
+          data = rows.filter(r => r[0] || r[1]).map(r => ({
+            tanggal: r[0] || "-",
+            keterangan: r[1] || "-",
+            masuk: Number((r[2] || "0").replace(/[^0-9]/g, "")),
+            keluar: Number((r[3] || "0").replace(/[^0-9]/g, ""))
+          }));
+        } catch (err) {
+          console.error("Gagal memuat CSV Kas:", err);
+        }
+      }
+
+      let totalMasuk = 0;
+      let totalKeluar = 0;
+      const tbody = document.getElementById("tabel-kas-body");
+      tbody.innerHTML = "";
+
+      data.forEach(item => {
+        totalMasuk += item.masuk;
+        totalKeluar += item.keluar;
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${item.tanggal}</td>
+          <td>${item.keterangan}</td>
+          <td class="text-masuk">${item.masuk > 0 ? formatRupiah(item.masuk) : "-"}</td>
+          <td class="text-keluar">${item.keluar > 0 ? formatRupiah(item.keluar) : "-"}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const totalAkhir = totalMasuk - totalKeluar;
+      document.getElementById("total-masuk").textContent = formatRupiah(totalMasuk);
+      document.getElementById("total-keluar").textContent = formatRupiah(totalKeluar);
+      document.getElementById("total-akhir").textContent = formatRupiah(totalAkhir);
+    }
+
+    async function loadUltah() {
+      let data = contohDataUltah;
+
+      if (URL_CSV_ULTAH) {
+        try {
+          const res = await fetch(URL_CSV_ULTAH);
+          const csvText = await res.text();
+          const rows = parseCSV(csvText);
+          data = rows.filter(r => r[0]).map(r => ({
+            nama: r[0] || "-",
+            tanggal: r[1] || "-",
+            wadah: r[2] || "-"
+          }));
+        } catch (err) {
+          console.error("Gagal memuat CSV Ultah:", err);
+        }
+      }
+
+      const tbody = document.getElementById("tabel-ultah-body");
+      tbody.innerHTML = "";
+
+      data.forEach((item, index) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${index + 1}</td>
+          <td><strong>${item.nama}</strong></td>
+          <td>${item.tanggal}</td>
+          <td>${item.wadah}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    loadKas();
+    loadUltah();
+  </script>
+</body>
+</html>
