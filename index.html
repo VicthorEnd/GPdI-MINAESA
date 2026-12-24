@@ -125,13 +125,16 @@
 
     .welcome-box {
       text-align: center;
-      margin-bottom: 22px;
+      margin-bottom: 24px;
+      padding: 0 8px;
     }
 
     .welcome-box h2 {
       color: var(--primary);
-      font-size: 1.3rem;
-      margin-bottom: 4px;
+      font-size: 1.25rem;
+      line-height: 1.45;
+      margin-bottom: 6px;
+      font-weight: 700;
     }
 
     .welcome-box p {
@@ -608,13 +611,14 @@
       header { padding-top: 48px; }
       header h1 { font-size: 1.45rem; }
       header .sub-kop { font-size: 1rem; letter-spacing: 1.2px; }
+      .welcome-box h2 { font-size: 1.12rem; }
     }
   </style>
 </head>
 <body>
 
   <!-- AUDIO LATAR BELAKANG (Letakkan file musik.mp3 di folder yang sama) -->
-  <audio id="bg-music" src="musik.mp3" loop preload="auto"></audio>
+  <audio id="bg-music" src="musik.mp3" autoplay loop preload="auto" playsinline></audio>
 
   <img src="logo-gpdi.png" alt="Watermark GPdI" class="bg-watermark" />
 
@@ -633,7 +637,7 @@
     <!-- 1. TAMPILAN AWAL (MENU UTAMA) -->
     <section id="home-view" class="page-section">
       <div class="welcome-box">
-        <h2>Shalom, Selamat Datang Jemaat</h2>
+        <h2>Salam Sejahtera dalam Kasih Tuhan Kita Yesus Kristus<br>Haleluyah... Haleluyah... Haleluyah</h2>
         <p>Silakan pilih menu informasi di bawah ini</p>
       </div>
 
@@ -873,11 +877,8 @@
     // =========================================================================
     const SANDI_ADMIN = "241001";
 
-    // Link CSV untuk MEMBACA data otomatis dari Google Sheets ke semua perangkat
     const URL_CSV_KAS = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRhZECPCo5sPQR6HYTttTuxgMmehpWwC9kXSkvQWNBLGKysVhk_TMhwtByQ4CzRpM84WfQ-RN2Spqta/pub?gid=0&single=true&output=csv";
     const URL_CSV_ULTAH = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRhZECPCo5sPQR6HYTttTuxgMmehpWwC9kXSkvQWNBLGKysVhk_TMhwtByQ4CzRpM84WfQ-RN2Spqta/pub?gid=1100373306&single=true&output=csv";
-
-    // Link Google Apps Script Web App untuk MENULIS/EDIT/HAPUS langsung ke Google Sheets
     const URL_APPS_SCRIPT = "https://script.google.com/macros/s/AKfycbxazwEnnhUuf4tDp81HOjJ-O7y5KHqz6twDsYoc1CsynPPiX5YbBsEdpcKCgN_QW5fa/exec";
 
     let isAdmin = false;
@@ -899,47 +900,60 @@
     }
 
     // =========================================================================
-    // KONTROL MUSIK OTOMATIS
+    // KONTROL MUSIK OTOMATIS (AUTOPLAY + FALLBACK INTERAKSI PERTAMA)
     // =========================================================================
     const bgMusic = document.getElementById("bg-music");
     const btnMusic = document.getElementById("btn-music");
-    let musicStarted = false;
+    let userPausedMusic = false;
 
-    function startMusicAuto() {
-      if (musicStarted) return;
-      bgMusic.play().then(function() {
-        musicStarted = true;
-        btnMusic.textContent = "🔊 Musik: Nyala";
-      }).catch(function() {
-        btnMusic.textContent = "🔇 Ketuk Putar Musik";
+    function tryPlayMusic() {
+      if (userPausedMusic || !bgMusic.paused) return;
+      bgMusic.volume = 0.85;
+      const playPromise = bgMusic.play();
+      if (playPromise !== undefined) {
+        playPromise.then(function() {
+          btnMusic.textContent = "🔊 Musik: Nyala";
+          removeUnlockListeners();
+        }).catch(function() {
+          btnMusic.textContent = "🔊 Musik: Otomatis";
+        });
+      }
+    }
+
+    function removeUnlockListeners() {
+      ["click", "touchstart", "touchend", "pointerdown", "keydown", "scroll"].forEach(function(evt) {
+        document.removeEventListener(evt, tryPlayMusic);
       });
     }
 
+    ["click", "touchstart", "touchend", "pointerdown", "keydown", "scroll"].forEach(function(evt) {
+      document.addEventListener(evt, tryPlayMusic, { passive: true });
+    });
+
+    document.addEventListener("DOMContentLoaded", tryPlayMusic);
+    window.addEventListener("load", tryPlayMusic);
+
     function toggleMusic() {
       if (bgMusic.paused) {
+        userPausedMusic = false;
         bgMusic.play().then(function() {
-          musicStarted = true;
           btnMusic.textContent = "🔊 Musik: Nyala";
+          removeUnlockListeners();
         }).catch(function() {
           alert("File musik.mp3 belum ditemukan di folder yang sama dengan file HTML ini.");
         });
       } else {
+        userPausedMusic = true;
         bgMusic.pause();
         btnMusic.textContent = "🔇 Musik: Mati";
       }
     }
 
-    window.addEventListener("load", startMusicAuto);
-    document.addEventListener("click", function() {
-      if (!musicStarted && bgMusic.paused) {
-        startMusicAuto();
-      }
-    }, { once: true });
-
     // =========================================================================
     // NAVIGASI HALAMAN
     // =========================================================================
     function openSection(sectionId) {
+      tryPlayMusic();
       var sections = document.querySelectorAll('.page-section');
       for (var i = 0; i < sections.length; i++) {
         sections[i].style.display = 'none';
