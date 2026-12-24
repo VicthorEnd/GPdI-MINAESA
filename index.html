@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GPdI MINAESA - Portal Informasi & Kas Jemaat</title>
+  <title>Gereja Pantekosta di Indonesia - Jemaat GPdI Minaesa</title>
   <style>
     :root {
       --primary: #0b2e59;
@@ -19,7 +19,7 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     }
 
     body {
@@ -37,7 +37,7 @@
       transform: translate(-50%, -50%);
       width: 340px;
       max-width: 80vw;
-      opacity: 0.09;
+      opacity: 0.08;
       filter: blur(2.5px);
       pointer-events: none;
       z-index: 0;
@@ -45,43 +45,80 @@
 
     header {
       background: linear-gradient(135deg, var(--primary), var(--secondary));
-      color: white;
+      color: #ffffff;
       text-align: center;
-      padding: 24px 16px 28px;
+      padding: 26px 16px 30px;
       border-bottom: 4px solid var(--accent);
       position: relative;
-      z-index: 1;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      z-index: 2;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
     }
 
     .kop-logo {
-      width: 82px;
-      height: 82px;
+      width: 80px;
+      height: 80px;
       object-fit: contain;
-      background: white;
+      background: #ffffff;
       padding: 6px;
       border-radius: 16px;
       box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
 
     header h1 {
-      font-size: 1.75rem;
-      letter-spacing: 1.5px;
+      font-size: 1.85rem;
       font-weight: 800;
-      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #ffffff;
+      line-height: 1.25;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.2);
     }
 
-    header p {
-      font-size: 0.92rem;
-      opacity: 0.9;
-      margin-top: 4px;
+    header .sub-kop {
+      font-size: 1.15rem;
+      font-weight: 400;
+      letter-spacing: 2px;
+      color: #ffffff;
+      margin-top: 6px;
+      opacity: 0.96;
+    }
+
+    .top-bar-controls {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      display: flex;
+      gap: 8px;
+      z-index: 5;
+    }
+
+    .btn-top {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 6px 11px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+      transition: background 0.2s;
+    }
+
+    .btn-top:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .btn-top.admin-active {
+      background: var(--accent);
+      color: var(--primary);
+      border-color: var(--accent);
     }
 
     main {
-      max-width: 900px;
+      max-width: 920px;
       margin: 0 auto;
-      padding: 24px 16px 60px;
+      padding: 24px 16px 70px;
       position: relative;
       z-index: 1;
     }
@@ -111,7 +148,7 @@
     a.menu-card {
       display: block;
       text-decoration: none;
-      background: rgba(255, 255, 255, 0.94);
+      background: rgba(255, 255, 255, 0.95);
       border: 1px solid #dbe4f0;
       border-top: 5px solid var(--primary);
       border-radius: 14px;
@@ -120,10 +157,9 @@
       cursor: pointer;
       transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
       box-shadow: 0 4px 12px rgba(11, 46, 89, 0.08);
-      -webkit-tap-highlight-color: rgba(11, 46, 89, 0.15);
     }
 
-    a.menu-card:hover, a.menu-card:active {
+    a.menu-card:hover {
       transform: translateY(-4px);
       border-top-color: var(--accent);
       box-shadow: 0 10px 22px rgba(11, 46, 89, 0.15);
@@ -147,25 +183,21 @@
       line-height: 1.4;
     }
 
-    /* NAVIGASI MURNI CSS (:target) AGAR BERFUNGSI TANPA JAVASCRIPT */
     .page-section {
       display: none;
       animation: fadeIn 0.25s ease-in-out;
     }
 
-    /* Tampilkan Home secara default jika belum ada hash target */
     #home-view {
       display: block;
     }
 
-    /* Sembunyikan Home jika salah satu halaman lain sedang dibuka */
     body:has(#kas-view:target) #home-view,
     body:has(#ultah-view:target) #home-view,
     body:has(#info-view:target) #home-view {
       display: none;
     }
 
-    /* Tampilkan section yang sedang ditarget */
     .page-section:target {
       display: block !important;
     }
@@ -173,6 +205,15 @@
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
+    }
+
+    .nav-bar-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
     }
 
     a.btn-back {
@@ -186,7 +227,6 @@
       border-radius: 8px;
       font-size: 0.9rem;
       font-weight: 600;
-      margin-bottom: 18px;
     }
 
     a.btn-back:hover {
@@ -194,7 +234,7 @@
     }
 
     .card-panel {
-      background: rgba(255, 255, 255, 0.96);
+      background: rgba(255, 255, 255, 0.97);
       border-radius: 14px;
       padding: 22px 18px;
       box-shadow: 0 4px 15px rgba(0, 0, 0, 0.07);
@@ -209,11 +249,20 @@
       border-bottom: 2px solid #e2e8f0;
     }
 
+    .sub-heading {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
     .kas-summary {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
       gap: 14px;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
     }
 
     .kas-box {
@@ -228,7 +277,7 @@
     .kas-akhir { background: linear-gradient(135deg, var(--primary), var(--secondary)); border: 2px solid var(--accent); }
 
     .kas-box span {
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       opacity: 0.95;
       display: block;
       margin-bottom: 4px;
@@ -239,6 +288,127 @@
       letter-spacing: 0.5px;
     }
 
+    /* FILTER BULAN & TAHUN */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: #eef3f9;
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+      align-items: center;
+    }
+
+    .filter-bar label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .filter-bar select {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      font-size: 0.9rem;
+      background: white;
+      color: var(--text-dark);
+    }
+
+    .month-summary-badge {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      font-size: 0.88rem;
+    }
+
+    /* FORM ADMIN */
+    .admin-panel {
+      display: none;
+      background: #fffbeb;
+      border: 2px dashed var(--accent);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    .admin-panel.visible {
+      display: block;
+    }
+
+    .admin-panel h4 {
+      color: var(--primary);
+      margin-bottom: 12px;
+      font-size: 1rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      background: white;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      background: var(--secondary);
+    }
+
+    .btn-danger-sm {
+      background: #fee2e2;
+      color: var(--red);
+      border: 1px solid #fca5a5;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .btn-edit-sm {
+      background: #e0f2fe;
+      color: var(--primary);
+      border: 1px solid #7dd3fc;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      font-weight: 600;
+      margin-right: 4px;
+    }
+
     .table-responsive {
       overflow-x: auto;
     }
@@ -246,12 +416,12 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      margin-top: 8px;
+      margin-top: 6px;
       font-size: 0.92rem;
     }
 
     th, td {
-      padding: 12px 10px;
+      padding: 11px 10px;
       text-align: left;
       border-bottom: 1px solid #e2e8f0;
     }
@@ -268,7 +438,10 @@
 
     .text-masuk { color: var(--green); font-weight: 600; }
     .text-keluar { color: var(--red); font-weight: 600; }
+    .admin-col { display: none; }
+    body.is-admin .admin-col { display: table-cell; }
 
+    /* PROFIL GEMBALA */
     .gembala-profile {
       display: flex;
       flex-direction: column;
@@ -327,6 +500,71 @@
       margin-bottom: 3px;
     }
 
+    /* MODAL LOGIN SANDI ADMIN */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      z-index: 99;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: white;
+      border-radius: 14px;
+      padding: 24px 20px;
+      width: 100%;
+      max-width: 360px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+      border-top: 5px solid var(--primary);
+    }
+
+    .modal-box h3 {
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+
+    .modal-box p {
+      font-size: 0.86rem;
+      color: #64748b;
+      margin-bottom: 14px;
+    }
+
+    .modal-box input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 1rem;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #334155;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
     footer {
       text-align: center;
       padding: 18px;
@@ -335,16 +573,30 @@
       position: relative;
       z-index: 1;
     }
+
+    @media (max-width: 600px) {
+      header { padding-top: 48px; }
+      header h1 { font-size: 1.45rem; }
+      header .sub-kop { font-size: 1rem; letter-spacing: 1.2px; }
+    }
   </style>
 </head>
 <body>
 
+  <!-- AUDIO LATAR BELAKANG (Letakkan file musik.mp3 di folder yang sama) -->
+  <audio id="bg-music" src="musik.mp3" loop preload="auto"></audio>
+
   <img src="logo-gpdi.png" alt="Watermark GPdI" class="bg-watermark" />
 
   <header>
+    <div class="top-bar-controls">
+      <button type="button" class="btn-top" id="btn-music" onclick="toggleMusic()">🔊 Musik: Nyala</button>
+      <button type="button" class="btn-top" id="btn-admin-login" onclick="handleAdminBtn()">🔒 Mode Admin</button>
+    </div>
+
     <img src="logo-gpdi.png" alt="Logo GPdI" class="kop-logo" />
-    <h1>GPdI MINAESA</h1>
-    <p>Gereja Pantekosta di Indonesia &bull; Melayani dengan Kasih</p>
+    <h1>Gereja Pantekosta di Indonesia</h1>
+    <div class="sub-kop">Jemaat GPdI Minaesa</div>
   </header>
 
   <main>
@@ -359,7 +611,7 @@
         <a href="#kas-view" class="menu-card" onclick="openSection('kas-view'); return false;">
           <span class="menu-icon">💰</span>
           <h3>Uang Kas Jemaat</h3>
-          <p>Laporan pemasukan, pengeluaran, dan total saldo akhir kas jemaat secara transparan.</p>
+          <p>Laporan pemasukan, pengeluaran, dan total saldo akhir kas jemaat per bulan maupun keseluruhan.</p>
         </a>
 
         <a href="#ultah-view" class="menu-card" onclick="openSection('ultah-view'); return false;">
@@ -371,30 +623,91 @@
         <a href="#info-view" class="menu-card" onclick="openSection('info-view'); return false;">
           <span class="menu-icon">⛪</span>
           <h3>Informasi Gereja</h3>
-          <p>Profil Gembala Sidang, jadwal ibadah rutin, dan pengumuman jemaat.</p>
+          <p>Profil Gembala Sidang, jadwal ibadah rutin, dan informasi jemaat.</p>
         </a>
       </div>
     </section>
 
     <!-- 2. HALAMAN UANG KAS JEMAAT -->
     <section id="kas-view" class="page-section">
-      <a href="#home-view" class="btn-back" onclick="openSection('home-view'); return false;">&larr; Kembali ke Menu Utama</a>
+      <div class="nav-bar-top">
+        <a href="#home-view" class="btn-back" onclick="openSection('home-view'); return false;">&larr; Kembali ke Menu Utama</a>
+      </div>
+
       <div class="card-panel">
         <h2 class="section-title">Laporan Keuangan / Kas Jemaat</h2>
 
+        <!-- TOTAL KESELURUHAN (SEMUA BULAN & TAHUN DIGABUNG) -->
+        <div class="sub-heading">Total Keseluruhan Kas (Semua Tahun)</div>
         <div class="kas-summary">
           <div class="kas-box kas-masuk">
-            <span>Total Keseluruhan Pemasukan</span>
-            <strong id="total-masuk">Rp 3.500.000</strong>
+            <span>Total Pemasukan Keseluruhan</span>
+            <strong id="total-masuk-all">Rp 0</strong>
           </div>
           <div class="kas-box kas-keluar">
-            <span>Total Keseluruhan Pengeluaran</span>
-            <strong id="total-keluar">Rp 1.150.000</strong>
+            <span>Total Pengeluaran Keseluruhan</span>
+            <strong id="total-keluar-all">Rp 0</strong>
           </div>
           <div class="kas-box kas-akhir">
-            <span>Total Akhir (Saldo Kas)</span>
-            <strong id="total-akhir">Rp 2.350.000</strong>
+            <span>Total Akhir / Saldo Keseluruhan</span>
+            <strong id="total-akhir-all">Rp 0</strong>
           </div>
+        </div>
+
+        <!-- FORM INPUT ADMIN KAS -->
+        <div id="admin-kas-panel" class="admin-panel">
+          <h4>+ Tambah Catatan Uang Kas (Mode Admin)</h4>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="kas-tanggal">Tanggal (Klik untuk pilih)</label>
+              <input type="date" id="kas-tanggal" />
+            </div>
+            <div class="form-group">
+              <label for="kas-ket">Keterangan</label>
+              <input type="text" id="kas-ket" placeholder="Contoh: Kolekte Ibadah Raya" />
+            </div>
+            <div class="form-group">
+              <label for="kas-masuk">Pemasukan Hari Ini (Rp)</label>
+              <input type="number" id="kas-masuk" placeholder="0" min="0" />
+            </div>
+            <div class="form-group">
+              <label for="kas-keluar">Pengeluaran Hari Ini (Rp)</label>
+              <input type="number" id="kas-keluar" placeholder="0" min="0" />
+            </div>
+          </div>
+          <button type="button" class="btn-primary" onclick="simpanKas()">Simpan Transaksi Kas</button>
+        </div>
+
+        <!-- FILTER PER BULAN & TAHUN -->
+        <div class="sub-heading">Rincian Transaksi Per Bulan & Tahun</div>
+        <div class="filter-bar">
+          <label for="filter-bulan">Bulan:</label>
+          <select id="filter-bulan" onchange="renderKas()">
+            <option value="ALL">Semua Bulan</option>
+            <option value="01">Januari</option>
+            <option value="02">Februari</option>
+            <option value="03">Maret</option>
+            <option value="04">April</option>
+            <option value="05">Mei</option>
+            <option value="06">Juni</option>
+            <option value="07">Juli</option>
+            <option value="08">Agustus</option>
+            <option value="09">September</option>
+            <option value="10">Oktober</option>
+            <option value="11">November</option>
+            <option value="12">Desember</option>
+          </select>
+
+          <label for="filter-tahun">Tahun:</label>
+          <select id="filter-tahun" onchange="renderKas()">
+            <option value="ALL">Semua Tahun</option>
+          </select>
+        </div>
+
+        <div class="month-summary-badge" id="ringkasan-filter">
+          <span>Pemasukan Periode Ini: <strong class="text-masuk" id="filter-masuk">Rp 0</strong></span>
+          <span>Pengeluaran Periode Ini: <strong class="text-keluar" id="filter-keluar">Rp 0</strong></span>
+          <span>Selisih Periode Ini: <strong id="filter-selisih">Rp 0</strong></span>
         </div>
 
         <div class="table-responsive">
@@ -405,38 +718,12 @@
                 <th>Keterangan</th>
                 <th>Pemasukan</th>
                 <th>Pengeluaran</th>
+                <th class="admin-col">Aksi</th>
               </tr>
             </thead>
             <tbody id="tabel-kas-body">
               <tr>
-                <td>07 Des 2026</td>
-                <td>Kolekte Ibadah Raya Minggu</td>
-                <td class="text-masuk">Rp 1.250.000</td>
-                <td class="text-keluar">-</td>
-              </tr>
-              <tr>
-                <td>10 Des 2026</td>
-                <td>Persembahan Persepuluhan Jemaat</td>
-                <td class="text-masuk">Rp 850.000</td>
-                <td class="text-keluar">-</td>
-              </tr>
-              <tr>
-                <td>12 Des 2026</td>
-                <td>Pembelian Perlengkapan Listrik & Sound</td>
-                <td class="text-masuk">-</td>
-                <td class="text-keluar">Rp 400.000</td>
-              </tr>
-              <tr>
-                <td>14 Des 2026</td>
-                <td>Kolekte Ibadah Raya Minggu</td>
-                <td class="text-masuk">Rp 1.400.000</td>
-                <td class="text-keluar">-</td>
-              </tr>
-              <tr>
-                <td>18 Des 2026</td>
-                <td>Konsumsi & Dekorasi Natal Jemaat</td>
-                <td class="text-masuk">-</td>
-                <td class="text-keluar">Rp 750.000</td>
+                <td colspan="5" style="text-align:center; color:#64748b;">Belum ada data kas yang diisi.</td>
               </tr>
             </tbody>
           </table>
@@ -446,33 +733,44 @@
 
     <!-- 3. HALAMAN DAFTAR ULANG TAHUN -->
     <section id="ultah-view" class="page-section">
-      <a href="#home-view" class="btn-back" onclick="openSection('home-view'); return false;">&larr; Kembali ke Menu Utama</a>
+      <div class="nav-bar-top">
+        <a href="#home-view" class="btn-back" onclick="openSection('home-view'); return false;">&larr; Kembali ke Menu Utama</a>
+      </div>
+
       <div class="card-panel">
         <h2 class="section-title">Daftar Ulang Tahun Jemaat</h2>
+
+        <!-- FORM INPUT / EDIT ADMIN ULANG TAHUN -->
+        <div id="admin-ultah-panel" class="admin-panel">
+          <h4 id="ultah-form-title">+ Tambah / Edit Ulang Tahun Jemaat (Mode Admin)</h4>
+          <input type="hidden" id="ultah-edit-id" value="" />
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="ultah-nama">Nama Jemaat</label>
+              <input type="text" id="ultah-nama" placeholder="Nama lengkap jemaat" />
+            </div>
+            <div class="form-group">
+              <label for="ultah-tanggal">Tanggal Lahir (Klik untuk pilih)</label>
+              <input type="date" id="ultah-tanggal" />
+            </div>
+          </div>
+          <button type="button" class="btn-primary" onclick="simpanUltah()">Simpan Data Ulang Tahun</button>
+          <button type="button" class="btn-secondary" id="btn-batal-ultah" style="display:none; margin-left:6px;" onclick="batalEditUltah()">Batal Edit</button>
+        </div>
+
         <div class="table-responsive">
           <table>
             <thead>
               <tr>
                 <th>No</th>
                 <th>Nama Jemaat</th>
-                <th>Tanggal Lahir</th>
+                <th>Tanggal Ulang Tahun</th>
+                <th class="admin-col">Aksi</th>
               </tr>
             </thead>
             <tbody id="tabel-ultah-body">
               <tr>
-                <td>1</td>
-                <td><strong>Bpk. Denny Geraldo Nahusona</strong></td>
-                <td>12 Desember</td>
-              </tr>
-              <tr>
-                <td>2</td>
-                <td><strong>Ibu Maria Tombokan</strong></td>
-                <td>24 Desember</td>
-              </tr>
-              <tr>
-                <td>3</td>
-                <td><strong>Sdr. Kevin Runtuwene</strong></td>
-                <td>28 Desember</td>
+                <td colspan="4" style="text-align:center; color:#64748b;">Belum ada data ulang tahun yang diisi.</td>
               </tr>
             </tbody>
           </table>
@@ -482,7 +780,10 @@
 
     <!-- 4. HALAMAN INFORMASI GEREJA -->
     <section id="info-view" class="page-section">
-      <a href="#home-view" class="btn-back" onclick="openSection('home-view'); return false;">&larr; Kembali ke Menu Utama</a>
+      <div class="nav-bar-top">
+        <a href="#home-view" class="btn-back" onclick="openSection('home-view'); return false;">&larr; Kembali ke Menu Utama</a>
+      </div>
+
       <div class="card-panel">
         <h2 class="section-title">Informasi Gereja</h2>
 
@@ -507,21 +808,100 @@
           </li>
           <li>
             <strong>Alamat Gereja</strong>
-            GPdI Minaesa
+            Jemaat GPdI Minaesa
           </li>
         </ul>
       </div>
     </section>
   </main>
 
+  <!-- MODAL SANDI ADMIN -->
+  <div id="admin-modal" class="modal-overlay">
+    <div class="modal-box">
+      <h3>Masuk Mode Admin</h3>
+      <p>Masukkan sandi admin untuk menambah atau mengedit data Kas & Ulang Tahun.</p>
+      <input type="password" id="input-sandi" placeholder="Masukkan sandi..." onkeydown="if(event.key==='Enter') cekSandiAdmin()" />
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" onclick="tutupModalAdmin()">Batal</button>
+        <button type="button" class="btn-primary" onclick="cekSandiAdmin()">Masuk</button>
+      </div>
+    </div>
+  </div>
+
   <footer>
-    &copy; 2026 GPdI MINAESA &bull; Sistem Informasi Jemaat
+    &copy; 2026 Gereja Pantekosta di Indonesia &bull; Jemaat GPdI Minaesa
   </footer>
 
   <script>
-    const URL_CSV_KAS = "";
-    const URL_CSV_ULTAH = "";
+    // =========================================================================
+    // PENGATURAN SANDI ADMIN (Ubah kata sandi di dalam tanda kutip jika perlu)
+    // =========================================================================
+    const SANDI_ADMIN = "minaesa2026";
 
+    const KEY_KAS = "gpdi_minaesa_data_kas_v1";
+    const KEY_ULTAH = "gpdi_minaesa_data_ultah_v1";
+
+    let isAdmin = false;
+    let dataKas = JSON.parse(localStorage.getItem(KEY_KAS) || "[]");
+    let dataUltah = JSON.parse(localStorage.getItem(KEY_ULTAH) || "[]");
+
+    const namaBulan = [
+      "", "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+      "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+    ];
+
+    // Set tanggal hari ini secara otomatis pada input tanggal kas
+    function setTodayDate() {
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, '0');
+      const dd = String(today.getDate()).padStart(2, '0');
+      const inputKasTgl = document.getElementById("kas-tanggal");
+      if (inputKasTgl) inputKasTgl.value = yyyy + "-" + mm + "-" + dd;
+    }
+
+    // =========================================================================
+    // KONTROL MUSIK OTOMATIS
+    // =========================================================================
+    const bgMusic = document.getElementById("bg-music");
+    const btnMusic = document.getElementById("btn-music");
+    let musicStarted = false;
+
+    function startMusicAuto() {
+      if (musicStarted) return;
+      bgMusic.play().then(function() {
+        musicStarted = true;
+        btnMusic.textContent = "🔊 Musik: Nyala";
+      }).catch(function() {
+        // Browser memblokir autoplay sebelum sentuhan pertama; akan otomatis nyala saat klik pertama
+        btnMusic.textContent = "🔇 Ketuk Putar Musik";
+      });
+    }
+
+    function toggleMusic() {
+      if (bgMusic.paused) {
+        bgMusic.play().then(function() {
+          musicStarted = true;
+          btnMusic.textContent = "🔊 Musik: Nyala";
+        }).catch(function() {
+          alert("File musik.mp3 belum ditemukan di folder yang sama dengan file HTML ini.");
+        });
+      } else {
+        bgMusic.pause();
+        btnMusic.textContent = "🔇 Musik: Mati";
+      }
+    }
+
+    window.addEventListener("load", startMusicAuto);
+    document.addEventListener("click", function() {
+      if (!musicStarted && bgMusic.paused) {
+        startMusicAuto();
+      }
+    }, { once: true });
+
+    // =========================================================================
+    // NAVIGASI HALAMAN
+    // =========================================================================
     function openSection(sectionId) {
       var sections = document.querySelectorAll('.page-section');
       for (var i = 0; i < sections.length; i++) {
@@ -534,90 +914,308 @@
       window.scrollTo(0, 0);
     }
 
+    // =========================================================================
+    // LOGIN / LOGOUT MODE ADMIN
+    // =========================================================================
+    function handleAdminBtn() {
+      if (isAdmin) {
+        isAdmin = false;
+        document.body.classList.remove("is-admin");
+        document.getElementById("admin-kas-panel").classList.remove("visible");
+        document.getElementById("admin-ultah-panel").classList.remove("visible");
+        const btn = document.getElementById("btn-admin-login");
+        btn.textContent = "🔒 Mode Admin";
+        btn.classList.remove("admin-active");
+        renderKas();
+        renderUltah();
+      } else {
+        document.getElementById("input-sandi").value = "";
+        document.getElementById("admin-modal").classList.add("open");
+        setTimeout(function() { document.getElementById("input-sandi").focus(); }, 100);
+      }
+    }
+
+    function tutupModalAdmin() {
+      document.getElementById("admin-modal").classList.remove("open");
+    }
+
+    function cekSandiAdmin() {
+      const sandi = document.getElementById("input-sandi").value;
+      if (sandi === SANDI_ADMIN) {
+        isAdmin = true;
+        document.body.classList.add("is-admin");
+        document.getElementById("admin-kas-panel").classList.add("visible");
+        document.getElementById("admin-ultah-panel").classList.add("visible");
+        const btn = document.getElementById("btn-admin-login");
+        btn.textContent = "🔓 Keluar Admin";
+        btn.classList.add("admin-active");
+        tutupModalAdmin();
+        renderKas();
+        renderUltah();
+      } else {
+        alert("Sandi admin salah! Silakan coba lagi.");
+      }
+    }
+
+    // =========================================================================
+    // FORMAT TANGGAL & RUPIAH
+    // =========================================================================
     function formatRupiah(angka) {
       return "Rp " + Number(angka || 0).toLocaleString("id-ID");
     }
 
-    function parseCSV(text) {
-      var lines = text.trim().split(/\r?\n/);
-      return lines.slice(1).map(function(line) {
-        return line.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(function(cell) {
-          return cell.replace(/^"|"$/g, '').trim();
+    function formatTanggalIndo(isoDate) {
+      if (!isoDate) return "-";
+      const parts = isoDate.split("-");
+      if (parts.length !== 3) return isoDate;
+      const thn = parts[0];
+      const bln = parseInt(parts[1], 10);
+      const tgl = parseInt(parts[2], 10);
+      return tgl + " " + (namaBulan[bln] || parts[1]) + " " + thn;
+    }
+
+    function formatTanggalUltahIndo(isoDate) {
+      if (!isoDate) return "-";
+      const parts = isoDate.split("-");
+      if (parts.length !== 3) return isoDate;
+      const bln = parseInt(parts[1], 10);
+      const tgl = parseInt(parts[2], 10);
+      return tgl + " " + (namaBulan[bln] || parts[1]) + " (" + parts[0] + ")";
+    }
+
+    // =========================================================================
+    // LOGIKA UANG KAS (INPUT, HAPUS, FILTER BULAN/TAHUN, TOTAL KESELURUHAN)
+    // =========================================================================
+    function updateDropdownTahun() {
+      const selectTahun = document.getElementById("filter-tahun");
+      const currentVal = selectTahun.value;
+      const tahunSet = new Set();
+
+      // Tambahkan tahun saat ini dan semua tahun yang ada di dataKas
+      tahunSet.add(String(new Date().getFullYear()));
+      dataKas.forEach(function(item) {
+        if (item.tanggal && item.tanggal.length >= 4) {
+          tahunSet.add(item.tanggal.substring(0, 4));
+        }
+      });
+
+      const sortedTahun = Array.from(tahunSet).sort().reverse();
+      selectTahun.innerHTML = '<option value="ALL">Semua Tahun</option>';
+      sortedTahun.forEach(function(thn) {
+        const opt = document.createElement("option");
+        opt.value = thn;
+        opt.textContent = thn;
+        selectTahun.appendChild(opt);
+      });
+
+      if (Array.from(selectTahun.options).some(o => o.value === currentVal)) {
+        selectTahun.value = currentVal;
+      }
+    }
+
+    function simpanKas() {
+      const tanggal = document.getElementById("kas-tanggal").value;
+      const keterangan = document.getElementById("kas-ket").value.trim();
+      const masuk = Number(document.getElementById("kas-masuk").value || 0);
+      const keluar = Number(document.getElementById("kas-keluar").value || 0);
+
+      if (!tanggal) {
+        alert("Silakan pilih tanggal terlebih dahulu.");
+        return;
+      }
+      if (!keterangan) {
+        alert("Silakan isi keterangan transaksi.");
+        return;
+      }
+      if (masuk <= 0 && keluar <= 0) {
+        alert("Isi nominal pemasukan atau pengeluaran hari ini.");
+        return;
+      }
+
+      dataKas.push({
+        id: Date.now(),
+        tanggal: tanggal,
+        keterangan: keterangan,
+        masuk: masuk,
+        keluar: keluar
+      });
+
+      // Urutkan berdasarkan tanggal terbaru
+      dataKas.sort(function(a, b) {
+        return b.tanggal.localeCompare(a.tanggal);
+      });
+
+      localStorage.setItem(KEY_KAS, JSON.stringify(dataKas));
+
+      document.getElementById("kas-ket").value = "";
+      document.getElementById("kas-masuk").value = "";
+      document.getElementById("kas-keluar").value = "";
+
+      updateDropdownTahun();
+      renderKas();
+    }
+
+    function hapusKas(id) {
+      if (!confirm("Hapus catatan transaksi kas ini?")) return;
+      dataKas = dataKas.filter(function(item) { return item.id !== id; });
+      localStorage.setItem(KEY_KAS, JSON.stringify(dataKas));
+      updateDropdownTahun();
+      renderKas();
+    }
+
+    function renderKas() {
+      // 1. Hitung Total Keseluruhan (Semua Bulan & Semua Tahun digabung)
+      let totalMasukAll = 0;
+      let totalKeluarAll = 0;
+      dataKas.forEach(function(item) {
+        totalMasukAll += Number(item.masuk || 0);
+        totalKeluarAll += Number(item.keluar || 0);
+      });
+
+      document.getElementById("total-masuk-all").textContent = formatRupiah(totalMasukAll);
+      document.getElementById("total-keluar-all").textContent = formatRupiah(totalKeluarAll);
+      document.getElementById("total-akhir-all").textContent = formatRupiah(totalMasukAll - totalKeluarAll);
+
+      // 2. Filter per Bulan & Tahun untuk rincian tabel
+      const filterBln = document.getElementById("filter-bulan").value;
+      const filterThn = document.getElementById("filter-tahun").value;
+
+      const filtered = dataKas.filter(function(item) {
+        const parts = (item.tanggal || "").split("-");
+        const thn = parts[0] || "";
+        const bln = parts[1] || "";
+        const matchBln = (filterBln === "ALL" || bln === filterBln);
+        const matchThn = (filterThn === "ALL" || thn === filterThn);
+        return matchBln && matchThn;
+      });
+
+      let masukPeriode = 0;
+      let keluarPeriode = 0;
+      const tbody = document.getElementById("tabel-kas-body");
+      tbody.innerHTML = "";
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#64748b;">Belum ada data kas pada periode ini.</td></tr>';
+      } else {
+        filtered.forEach(function(item) {
+          masukPeriode += Number(item.masuk || 0);
+          keluarPeriode += Number(item.keluar || 0);
+
+          const tr = document.createElement("tr");
+          tr.innerHTML =
+            "<td>" + formatTanggalIndo(item.tanggal) + "</td>" +
+            "<td>" + item.keterangan + "</td>" +
+            "<td class='text-masuk'>" + (item.masuk > 0 ? formatRupiah(item.masuk) : "-") + "</td>" +
+            "<td class='text-keluar'>" + (item.keluar > 0 ? formatRupiah(item.keluar) : "-") + "</td>" +
+            "<td class='admin-col'><button type='button' class='btn-danger-sm' onclick='hapusKas(" + item.id + ")'>Hapus</button></td>";
+          tbody.appendChild(tr);
         });
+      }
+
+      document.getElementById("filter-masuk").textContent = formatRupiah(masukPeriode);
+      document.getElementById("filter-keluar").textContent = formatRupiah(keluarPeriode);
+      document.getElementById("filter-selisih").textContent = formatRupiah(masukPeriode - keluarPeriode);
+    }
+
+    // =========================================================================
+    // LOGIKA DAFTAR ULANG TAHUN (TAMBAH, EDIT TANGGAL & NAMA, HAPUS)
+    // =========================================================================
+    function simpanUltah() {
+      const editId = document.getElementById("ultah-edit-id").value;
+      const nama = document.getElementById("ultah-nama").value.trim();
+      const tanggal = document.getElementById("ultah-tanggal").value;
+
+      if (!nama) {
+        alert("Silakan isi nama jemaat.");
+        return;
+      }
+      if (!tanggal) {
+        alert("Silakan klik dan pilih tanggal lahir jemaat.");
+        return;
+      }
+
+      if (editId) {
+        // Edit data yang sudah ada
+        const idx = dataUltah.findIndex(function(item) { return String(item.id) === String(editId); });
+        if (idx !== -1) {
+          dataUltah[idx].nama = nama;
+          dataUltah[idx].tanggal = tanggal;
+        }
+      } else {
+        // Tambah data baru
+        dataUltah.push({
+          id: Date.now(),
+          nama: nama,
+          tanggal: tanggal
+        });
+      }
+
+      // Urutkan berdasarkan bulan & tanggal ulang tahun (Januari -> Desember)
+      dataUltah.sort(function(a, b) {
+        const mdA = (a.tanggal || "").slice(5);
+        const mdB = (b.tanggal || "").slice(5);
+        return mdA.localeCompare(mdB);
+      });
+
+      localStorage.setItem(KEY_ULTAH, JSON.stringify(dataUltah));
+      batalEditUltah();
+      renderUltah();
+    }
+
+    function editUltah(id) {
+      const item = dataUltah.find(function(u) { return u.id === id; });
+      if (!item) return;
+      document.getElementById("ultah-edit-id").value = item.id;
+      document.getElementById("ultah-nama").value = item.nama;
+      document.getElementById("ultah-tanggal").value = item.tanggal;
+      document.getElementById("ultah-form-title").textContent = "Edit Data Ulang Tahun Jemaat";
+      document.getElementById("btn-batal-ultah").style.display = "inline-block";
+      document.getElementById("ultah-nama").focus();
+    }
+
+    function batalEditUltah() {
+      document.getElementById("ultah-edit-id").value = "";
+      document.getElementById("ultah-nama").value = "";
+      document.getElementById("ultah-tanggal").value = "";
+      document.getElementById("ultah-form-title").textContent = "+ Tambah / Edit Ulang Tahun Jemaat (Mode Admin)";
+      document.getElementById("btn-batal-ultah").style.display = "none";
+    }
+
+    function hapusUltah(id) {
+      if (!confirm("Hapus data ulang tahun jemaat ini?")) return;
+      dataUltah = dataUltah.filter(function(item) { return item.id !== id; });
+      localStorage.setItem(KEY_ULTAH, JSON.stringify(dataUltah));
+      renderUltah();
+    }
+
+    function renderUltah() {
+      const tbody = document.getElementById("tabel-ultah-body");
+      tbody.innerHTML = "";
+
+      if (dataUltah.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#64748b;">Belum ada data ulang tahun yang diisi.</td></tr>';
+        return;
+      }
+
+      dataUltah.forEach(function(item, index) {
+        const tr = document.createElement("tr");
+        tr.innerHTML =
+          "<td>" + (index + 1) + "</td>" +
+          "<td><strong>" + item.nama + "</strong></td>" +
+          "<td>" + formatTanggalUltahIndo(item.tanggal) + "</td>" +
+          "<td class='admin-col'>" +
+            "<button type='button' class='btn-edit-sm' onclick='editUltah(" + item.id + ")'>Edit</button>" +
+            "<button type='button' class='btn-danger-sm' onclick='hapusUltah(" + item.id + ")'>Hapus</button>" +
+          "</td>";
+        tbody.appendChild(tr);
       });
     }
 
-    async function loadKas() {
-      if (!URL_CSV_KAS) return;
-      try {
-        var res = await fetch(URL_CSV_KAS);
-        var csvText = await res.text();
-        var rows = parseCSV(csvText);
-        var data = rows.filter(function(r) { return r[0] || r[1]; }).map(function(r) {
-          return {
-            tanggal: r[0] || "-",
-            keterangan: r[1] || "-",
-            masuk: Number((r[2] || "0").replace(/[^0-9]/g, "")),
-            keluar: Number((r[3] || "0").replace(/[^0-9]/g, ""))
-          };
-        });
-
-        var totalMasuk = 0;
-        var totalKeluar = 0;
-        var tbody = document.getElementById("tabel-kas-body");
-        tbody.innerHTML = "";
-
-        data.forEach(function(item) {
-          totalMasuk += item.masuk;
-          totalKeluar += item.keluar;
-          var tr = document.createElement("tr");
-          tr.innerHTML =
-            "<td>" + item.tanggal + "</td>" +
-            "<td>" + item.keterangan + "</td>" +
-            "<td class='text-masuk'>" + (item.masuk > 0 ? formatRupiah(item.masuk) : "-") + "</td>" +
-            "<td class='text-keluar'>" + (item.keluar > 0 ? formatRupiah(item.keluar) : "-") + "</td>";
-          tbody.appendChild(tr);
-        });
-
-        document.getElementById("total-masuk").textContent = formatRupiah(totalMasuk);
-        document.getElementById("total-keluar").textContent = formatRupiah(totalKeluar);
-        document.getElementById("total-akhir").textContent = formatRupiah(totalMasuk - totalKeluar);
-      } catch (err) {
-        console.error("Gagal memuat CSV Kas:", err);
-      }
-    }
-
-    async function loadUltah() {
-      if (!URL_CSV_ULTAH) return;
-      try {
-        var res = await fetch(URL_CSV_ULTAH);
-        var csvText = await res.text();
-        var rows = parseCSV(csvText);
-        var data = rows.filter(function(r) { return r[0]; }).map(function(r) {
-          return {
-            nama: r[0] || "-",
-            tanggal: r[1] || "-"
-          };
-        });
-
-        var tbody = document.getElementById("tabel-ultah-body");
-        tbody.innerHTML = "";
-
-        data.forEach(function(item, index) {
-          var tr = document.createElement("tr");
-          tr.innerHTML =
-            "<td>" + (index + 1) + "</td>" +
-            "<td><strong>" + item.nama + "</strong></td>" +
-            "<td>" + item.tanggal + "</td>";
-          tbody.appendChild(tr);
-        });
-      } catch (err) {
-        console.error("Gagal memuat CSV Ultah:", err);
-      }
-    }
-
-    loadKas();
-    loadUltah();
+    // Inisialisasi awal saat web dibuka
+    setTodayDate();
+    updateDropdownTahun();
+    renderKas();
+    renderUltah();
   </script>
 </body>
 </html>
