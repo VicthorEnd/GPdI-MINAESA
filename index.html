@@ -233,6 +233,21 @@
       background: var(--secondary);
     }
 
+    .btn-refresh {
+      background: #e2e8f0;
+      color: var(--primary);
+      border: 1px solid #cbd5e1;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-refresh:hover {
+      background: #cbd5e1;
+    }
+
     .card-panel {
       background: rgba(255, 255, 255, 0.97);
       border-radius: 14px;
@@ -288,7 +303,6 @@
       letter-spacing: 0.5px;
     }
 
-    /* FILTER BULAN & TAHUN */
     .filter-bar {
       display: flex;
       flex-wrap: wrap;
@@ -347,6 +361,17 @@
       font-size: 1rem;
     }
 
+    .sync-notice {
+      font-size: 0.82rem;
+      color: #166534;
+      background: #dcfce7;
+      border: 1px solid #86efac;
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+
     .form-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
@@ -384,6 +409,11 @@
 
     .btn-primary:hover {
       background: var(--secondary);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     .btn-danger-sm {
@@ -632,6 +662,7 @@
     <section id="kas-view" class="page-section">
       <div class="nav-bar-top">
         <a href="#home-view" class="btn-back" onclick="openSection('home-view'); return false;">&larr; Kembali ke Menu Utama</a>
+        <button type="button" class="btn-refresh" onclick="loadAllFromSheets()">↻ Muat Ulang Data</button>
       </div>
 
       <div class="card-panel">
@@ -656,7 +687,10 @@
 
         <!-- FORM INPUT ADMIN KAS -->
         <div id="admin-kas-panel" class="admin-panel">
-          <h4>+ Tambah Catatan Uang Kas (Mode Admin)</h4>
+          <h4>+ Tambah Catatan Uang Kas ke Google Sheets (Mode Admin)</h4>
+          <div id="kas-sync-info" class="sync-notice">
+            Terhubung aktif dengan Google Sheets. Setiap transaksi yang Anda simpan otomatis masuk ke spreadsheet dan dapat dilihat jemaat dari perangkat apa saja.
+          </div>
           <div class="form-grid">
             <div class="form-group">
               <label for="kas-tanggal">Tanggal (Klik untuk pilih)</label>
@@ -675,7 +709,7 @@
               <input type="number" id="kas-keluar" placeholder="0" min="0" />
             </div>
           </div>
-          <button type="button" class="btn-primary" onclick="simpanKas()">Simpan Transaksi Kas</button>
+          <button type="button" class="btn-primary" id="btn-simpan-kas" onclick="simpanKas()">Simpan ke Google Sheets</button>
         </div>
 
         <!-- FILTER PER BULAN & TAHUN -->
@@ -723,7 +757,7 @@
             </thead>
             <tbody id="tabel-kas-body">
               <tr>
-                <td colspan="5" style="text-align:center; color:#64748b;">Belum ada data kas yang diisi.</td>
+                <td colspan="5" style="text-align:center; color:#64748b;">Memuat data dari Google Sheets...</td>
               </tr>
             </tbody>
           </table>
@@ -735,6 +769,7 @@
     <section id="ultah-view" class="page-section">
       <div class="nav-bar-top">
         <a href="#home-view" class="btn-back" onclick="openSection('home-view'); return false;">&larr; Kembali ke Menu Utama</a>
+        <button type="button" class="btn-refresh" onclick="loadAllFromSheets()">↻ Muat Ulang Data</button>
       </div>
 
       <div class="card-panel">
@@ -742,8 +777,8 @@
 
         <!-- FORM INPUT / EDIT ADMIN ULANG TAHUN -->
         <div id="admin-ultah-panel" class="admin-panel">
-          <h4 id="ultah-form-title">+ Tambah / Edit Ulang Tahun Jemaat (Mode Admin)</h4>
-          <input type="hidden" id="ultah-edit-id" value="" />
+          <h4 id="ultah-form-title">+ Tambah / Edit Ulang Tahun Jemaat ke Google Sheets (Mode Admin)</h4>
+          <input type="hidden" id="ultah-edit-row" value="" />
           <div class="form-grid">
             <div class="form-group">
               <label for="ultah-nama">Nama Jemaat</label>
@@ -754,7 +789,7 @@
               <input type="date" id="ultah-tanggal" />
             </div>
           </div>
-          <button type="button" class="btn-primary" onclick="simpanUltah()">Simpan Data Ulang Tahun</button>
+          <button type="button" class="btn-primary" id="btn-simpan-ultah" onclick="simpanUltah()">Simpan ke Google Sheets</button>
           <button type="button" class="btn-secondary" id="btn-batal-ultah" style="display:none; margin-left:6px;" onclick="batalEditUltah()">Batal Edit</button>
         </div>
 
@@ -770,7 +805,7 @@
             </thead>
             <tbody id="tabel-ultah-body">
               <tr>
-                <td colspan="4" style="text-align:center; color:#64748b;">Belum ada data ulang tahun yang diisi.</td>
+                <td colspan="4" style="text-align:center; color:#64748b;">Memuat data dari Google Sheets...</td>
               </tr>
             </tbody>
           </table>
@@ -815,7 +850,7 @@
     </section>
   </main>
 
-  <!-- MODAL SANDI ADMIN -->
+  <!-- MODAL LOGIN SANDI ADMIN -->
   <div id="admin-modal" class="modal-overlay">
     <div class="modal-box">
       <h3>Masuk Mode Admin</h3>
@@ -834,23 +869,26 @@
 
   <script>
     // =========================================================================
-    // PENGATURAN SANDI ADMIN (Ubah kata sandi di dalam tanda kutip jika perlu)
+    // PENGATURAN SANDI ADMIN & LINK GOOGLE SHEETS
     // =========================================================================
-    const SANDI_ADMIN = "minaesa2026";
+    const SANDI_ADMIN = "241001";
 
-    const KEY_KAS = "gpdi_minaesa_data_kas_v1";
-    const KEY_ULTAH = "gpdi_minaesa_data_ultah_v1";
+    // Link CSV untuk MEMBACA data otomatis dari Google Sheets ke semua perangkat
+    const URL_CSV_KAS = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRhZECPCo5sPQR6HYTttTuxgMmehpWwC9kXSkvQWNBLGKysVhk_TMhwtByQ4CzRpM84WfQ-RN2Spqta/pub?gid=0&single=true&output=csv";
+    const URL_CSV_ULTAH = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRhZECPCo5sPQR6HYTttTuxgMmehpWwC9kXSkvQWNBLGKysVhk_TMhwtByQ4CzRpM84WfQ-RN2Spqta/pub?gid=1100373306&single=true&output=csv";
+
+    // Link Google Apps Script Web App untuk MENULIS/EDIT/HAPUS langsung ke Google Sheets
+    const URL_APPS_SCRIPT = "https://script.google.com/macros/s/AKfycbxazwEnnhUuf4tDp81HOjJ-O7y5KHqz6twDsYoc1CsynPPiX5YbBsEdpcKCgN_QW5fa/exec";
 
     let isAdmin = false;
-    let dataKas = JSON.parse(localStorage.getItem(KEY_KAS) || "[]");
-    let dataUltah = JSON.parse(localStorage.getItem(KEY_ULTAH) || "[]");
+    let dataKas = [];
+    let dataUltah = [];
 
     const namaBulan = [
       "", "Januari", "Februari", "Maret", "April", "Mei", "Juni",
       "Juli", "Agustus", "September", "Oktober", "November", "Desember"
     ];
 
-    // Set tanggal hari ini secara otomatis pada input tanggal kas
     function setTodayDate() {
       const today = new Date();
       const yyyy = today.getFullYear();
@@ -873,7 +911,6 @@
         musicStarted = true;
         btnMusic.textContent = "🔊 Musik: Nyala";
       }).catch(function() {
-        // Browser memblokir autoplay sebelum sentuhan pertama; akan otomatis nyala saat klik pertama
         btnMusic.textContent = "🔇 Ketuk Putar Musik";
       });
     }
@@ -949,6 +986,7 @@
         const btn = document.getElementById("btn-admin-login");
         btn.textContent = "🔓 Keluar Admin";
         btn.classList.add("admin-active");
+
         tutupModalAdmin();
         renderKas();
         renderUltah();
@@ -964,37 +1002,157 @@
       return "Rp " + Number(angka || 0).toLocaleString("id-ID");
     }
 
-    function formatTanggalIndo(isoDate) {
-      if (!isoDate) return "-";
-      const parts = isoDate.split("-");
-      if (parts.length !== 3) return isoDate;
+    function parseTanggalKeISO(rawDate) {
+      if (!rawDate) return "";
+      const str = rawDate.trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+      const m1 = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+      if (m1) {
+        return m1[3] + "-" + m1[2].padStart(2, '0') + "-" + m1[1].padStart(2, '0');
+      }
+      const bulanMap = {
+        jan: "01", januari: "01", feb: "02", februari: "02", mar: "03", maret: "03",
+        apr: "04", april: "04", mei: "05", jun: "06", juni: "06", jul: "07", juli: "07",
+        agu: "08", ags: "08", agustus: "08", sep: "09", september: "09",
+        okt: "10", oktober: "10", nov: "11", november: "11", des: "12", desember: "12"
+      };
+      const parts = str.toLowerCase().replace(/[(),]/g, "").split(/\s+/);
+      if (parts.length >= 2) {
+        const d = parts[0].padStart(2, '0');
+        const b = bulanMap[parts[1]];
+        const y = parts[2] && /^\d{4}$/.test(parts[2]) ? parts[2] : String(new Date().getFullYear());
+        if (b && /^\d{2}$/.test(d)) {
+          return y + "-" + b + "-" + d;
+        }
+      }
+      return str;
+    }
+
+    function formatTanggalIndo(rawDate) {
+      const iso = parseTanggalKeISO(rawDate);
+      const parts = iso.split("-");
+      if (parts.length !== 3) return rawDate || "-";
       const thn = parts[0];
       const bln = parseInt(parts[1], 10);
       const tgl = parseInt(parts[2], 10);
+      if (isNaN(bln) || isNaN(tgl)) return rawDate;
       return tgl + " " + (namaBulan[bln] || parts[1]) + " " + thn;
     }
 
-    function formatTanggalUltahIndo(isoDate) {
-      if (!isoDate) return "-";
-      const parts = isoDate.split("-");
-      if (parts.length !== 3) return isoDate;
+    function formatTanggalUltahIndo(rawDate) {
+      const iso = parseTanggalKeISO(rawDate);
+      const parts = iso.split("-");
+      if (parts.length !== 3) return rawDate || "-";
       const bln = parseInt(parts[1], 10);
       const tgl = parseInt(parts[2], 10);
+      if (isNaN(bln) || isNaN(tgl)) return rawDate;
       return tgl + " " + (namaBulan[bln] || parts[1]) + " (" + parts[0] + ")";
     }
 
     // =========================================================================
-    // LOGIKA UANG KAS (INPUT, HAPUS, FILTER BULAN/TAHUN, TOTAL KESELURUHAN)
+    // MEMBACA DATA DARI GOOGLE SHEETS (CSV)
+    // =========================================================================
+    function parseCSV(text) {
+      var lines = text.trim().split(/\r?\n/);
+      return lines.slice(1).map(function(line) {
+        return line.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(function(cell) {
+          return cell.replace(/^"|"$/g, '').trim();
+        });
+      });
+    }
+
+    async function loadKasFromSheet() {
+      const tbody = document.getElementById("tabel-kas-body");
+      try {
+        const cacheBuster = "&t=" + Date.now();
+        const res = await fetch(URL_CSV_KAS + cacheBuster);
+        const csvText = await res.text();
+        const rows = parseCSV(csvText);
+
+        dataKas = [];
+        rows.forEach(function(r, idx) {
+          if (r[0] || r[1] || r[2] || r[3]) {
+            dataKas.push({
+              sheetRow: idx + 2,
+              tanggal: parseTanggalKeISO(r[0] || ""),
+              rawTanggal: r[0] || "-",
+              keterangan: r[1] || "-",
+              masuk: Number((r[2] || "0").replace(/[^0-9]/g, "")),
+              keluar: Number((r[3] || "0").replace(/[^0-9]/g, ""))
+            });
+          }
+        });
+
+        updateDropdownTahun();
+        renderKas();
+      } catch (err) {
+        console.error("Gagal memuat CSV Kas:", err);
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#b91c1c;">Gagal memuat data dari Google Sheets. Periksa koneksi internet Anda.</td></tr>';
+      }
+    }
+
+    async function loadUltahFromSheet() {
+      const tbody = document.getElementById("tabel-ultah-body");
+      try {
+        const cacheBuster = "&t=" + Date.now();
+        const res = await fetch(URL_CSV_ULTAH + cacheBuster);
+        const csvText = await res.text();
+        const rows = parseCSV(csvText);
+
+        dataUltah = [];
+        rows.forEach(function(r, idx) {
+          if (r[0]) {
+            dataUltah.push({
+              sheetRow: idx + 2,
+              nama: r[0] || "-",
+              tanggal: parseTanggalKeISO(r[1] || ""),
+              rawTanggal: r[1] || "-"
+            });
+          }
+        });
+
+        renderUltah();
+      } catch (err) {
+        console.error("Gagal memuat CSV Ultah:", err);
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#b91c1c;">Gagal memuat data dari Google Sheets. Periksa koneksi internet Anda.</td></tr>';
+      }
+    }
+
+    function loadAllFromSheets() {
+      loadKasFromSheet();
+      loadUltahFromSheet();
+    }
+
+    // =========================================================================
+    // MENGIRIM PERUBAHAN ADMIN LANGSUNG KE GOOGLE SHEETS (VIA APPS SCRIPT)
+    // =========================================================================
+    async function kirimKeGoogleSheets(payload) {
+      try {
+        await fetch(URL_APPS_SCRIPT, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        return true;
+      } catch (err) {
+        console.error("Error kirim ke Google Sheets:", err);
+        alert("Gagal mengirim data ke Google Sheets. Pastikan koneksi internet aktif.");
+        return false;
+      }
+    }
+
+    // =========================================================================
+    // TAMPILAN & LOGIKA UANG KAS
     // =========================================================================
     function updateDropdownTahun() {
       const selectTahun = document.getElementById("filter-tahun");
       const currentVal = selectTahun.value;
       const tahunSet = new Set();
 
-      // Tambahkan tahun saat ini dan semua tahun yang ada di dataKas
       tahunSet.add(String(new Date().getFullYear()));
       dataKas.forEach(function(item) {
-        if (item.tanggal && item.tanggal.length >= 4) {
+        if (item.tanggal && /^\d{4}/.test(item.tanggal)) {
           tahunSet.add(item.tanggal.substring(0, 4));
         }
       });
@@ -1013,58 +1171,66 @@
       }
     }
 
-    function simpanKas() {
+    async function simpanKas() {
       const tanggal = document.getElementById("kas-tanggal").value;
       const keterangan = document.getElementById("kas-ket").value.trim();
       const masuk = Number(document.getElementById("kas-masuk").value || 0);
       const keluar = Number(document.getElementById("kas-keluar").value || 0);
 
-      if (!tanggal) {
-        alert("Silakan pilih tanggal terlebih dahulu.");
-        return;
-      }
-      if (!keterangan) {
-        alert("Silakan isi keterangan transaksi.");
-        return;
-      }
-      if (masuk <= 0 && keluar <= 0) {
-        alert("Isi nominal pemasukan atau pengeluaran hari ini.");
-        return;
-      }
+      if (!tanggal) return alert("Silakan pilih tanggal terlebih dahulu.");
+      if (!keterangan) return alert("Silakan isi keterangan transaksi.");
+      if (masuk <= 0 && keluar <= 0) return alert("Isi nominal pemasukan atau pengeluaran hari ini.");
 
-      dataKas.push({
-        id: Date.now(),
+      const btn = document.getElementById("btn-simpan-kas");
+      btn.disabled = true;
+      btn.textContent = "Menyimpan ke Google Sheets...";
+
+      const sukses = await kirimKeGoogleSheets({
+        action: "addKas",
+        sandi: SANDI_ADMIN,
         tanggal: tanggal,
         keterangan: keterangan,
-        masuk: masuk,
-        keluar: keluar
+        masuk: masuk > 0 ? masuk : "",
+        keluar: keluar > 0 ? keluar : ""
       });
 
-      // Urutkan berdasarkan tanggal terbaru
-      dataKas.sort(function(a, b) {
-        return b.tanggal.localeCompare(a.tanggal);
-      });
+      if (sukses) {
+        dataKas.unshift({
+          sheetRow: dataKas.length + 2,
+          tanggal: tanggal,
+          rawTanggal: tanggal,
+          keterangan: keterangan,
+          masuk: masuk,
+          keluar: keluar
+        });
+        document.getElementById("kas-ket").value = "";
+        document.getElementById("kas-masuk").value = "";
+        document.getElementById("kas-keluar").value = "";
+        updateDropdownTahun();
+        renderKas();
+        alert("Berhasil! Data kas telah tersimpan ke Google Sheets.");
+        setTimeout(loadKasFromSheet, 3500);
+      }
 
-      localStorage.setItem(KEY_KAS, JSON.stringify(dataKas));
-
-      document.getElementById("kas-ket").value = "";
-      document.getElementById("kas-masuk").value = "";
-      document.getElementById("kas-keluar").value = "";
-
-      updateDropdownTahun();
-      renderKas();
+      btn.disabled = false;
+      btn.textContent = "Simpan ke Google Sheets";
     }
 
-    function hapusKas(id) {
-      if (!confirm("Hapus catatan transaksi kas ini?")) return;
-      dataKas = dataKas.filter(function(item) { return item.id !== id; });
-      localStorage.setItem(KEY_KAS, JSON.stringify(dataKas));
-      updateDropdownTahun();
-      renderKas();
+    async function hapusKas(sheetRow) {
+      if (!confirm("Hapus catatan transaksi kas ini dari Google Sheets?")) return;
+      const sukses = await kirimKeGoogleSheets({
+        action: "deleteKas",
+        sandi: SANDI_ADMIN,
+        row: sheetRow
+      });
+      if (sukses) {
+        dataKas = dataKas.filter(function(item) { return item.sheetRow !== sheetRow; });
+        renderKas();
+        setTimeout(loadKasFromSheet, 3500);
+      }
     }
 
     function renderKas() {
-      // 1. Hitung Total Keseluruhan (Semua Bulan & Semua Tahun digabung)
       let totalMasukAll = 0;
       let totalKeluarAll = 0;
       dataKas.forEach(function(item) {
@@ -1076,7 +1242,6 @@
       document.getElementById("total-keluar-all").textContent = formatRupiah(totalKeluarAll);
       document.getElementById("total-akhir-all").textContent = formatRupiah(totalMasukAll - totalKeluarAll);
 
-      // 2. Filter per Bulan & Tahun untuk rincian tabel
       const filterBln = document.getElementById("filter-bulan").value;
       const filterThn = document.getElementById("filter-tahun").value;
 
@@ -1103,11 +1268,11 @@
 
           const tr = document.createElement("tr");
           tr.innerHTML =
-            "<td>" + formatTanggalIndo(item.tanggal) + "</td>" +
+            "<td>" + formatTanggalIndo(item.tanggal || item.rawTanggal) + "</td>" +
             "<td>" + item.keterangan + "</td>" +
             "<td class='text-masuk'>" + (item.masuk > 0 ? formatRupiah(item.masuk) : "-") + "</td>" +
             "<td class='text-keluar'>" + (item.keluar > 0 ? formatRupiah(item.keluar) : "-") + "</td>" +
-            "<td class='admin-col'><button type='button' class='btn-danger-sm' onclick='hapusKas(" + item.id + ")'>Hapus</button></td>";
+            "<td class='admin-col'><button type='button' class='btn-danger-sm' onclick='hapusKas(" + item.sheetRow + ")'>Hapus</button></td>";
           tbody.appendChild(tr);
         });
       }
@@ -1118,54 +1283,55 @@
     }
 
     // =========================================================================
-    // LOGIKA DAFTAR ULANG TAHUN (TAMBAH, EDIT TANGGAL & NAMA, HAPUS)
+    // TAMPILAN & LOGIKA DAFTAR ULANG TAHUN
     // =========================================================================
-    function simpanUltah() {
-      const editId = document.getElementById("ultah-edit-id").value;
+    async function simpanUltah() {
+      const editRow = document.getElementById("ultah-edit-row").value;
       const nama = document.getElementById("ultah-nama").value.trim();
       const tanggal = document.getElementById("ultah-tanggal").value;
 
-      if (!nama) {
-        alert("Silakan isi nama jemaat.");
-        return;
-      }
-      if (!tanggal) {
-        alert("Silakan klik dan pilih tanggal lahir jemaat.");
-        return;
-      }
+      if (!nama) return alert("Silakan isi nama jemaat.");
+      if (!tanggal) return alert("Silakan klik dan pilih tanggal lahir jemaat.");
 
-      if (editId) {
-        // Edit data yang sudah ada
-        const idx = dataUltah.findIndex(function(item) { return String(item.id) === String(editId); });
-        if (idx !== -1) {
-          dataUltah[idx].nama = nama;
-          dataUltah[idx].tanggal = tanggal;
+      const btn = document.getElementById("btn-simpan-ultah");
+      btn.disabled = true;
+      btn.textContent = "Menyimpan ke Google Sheets...";
+
+      const payload = editRow
+        ? { action: "editUltah", sandi: SANDI_ADMIN, row: Number(editRow), nama: nama, tanggal: tanggal }
+        : { action: "addUltah", sandi: SANDI_ADMIN, nama: nama, tanggal: tanggal };
+
+      const sukses = await kirimKeGoogleSheets(payload);
+
+      if (sukses) {
+        if (editRow) {
+          const idx = dataUltah.findIndex(function(u) { return String(u.sheetRow) === String(editRow); });
+          if (idx !== -1) {
+            dataUltah[idx].nama = nama;
+            dataUltah[idx].tanggal = tanggal;
+          }
+        } else {
+          dataUltah.push({
+            sheetRow: dataUltah.length + 2,
+            nama: nama,
+            tanggal: tanggal,
+            rawTanggal: tanggal
+          });
         }
-      } else {
-        // Tambah data baru
-        dataUltah.push({
-          id: Date.now(),
-          nama: nama,
-          tanggal: tanggal
-        });
+        batalEditUltah();
+        renderUltah();
+        alert("Berhasil! Data ulang tahun telah tersimpan ke Google Sheets.");
+        setTimeout(loadUltahFromSheet, 3500);
       }
 
-      // Urutkan berdasarkan bulan & tanggal ulang tahun (Januari -> Desember)
-      dataUltah.sort(function(a, b) {
-        const mdA = (a.tanggal || "").slice(5);
-        const mdB = (b.tanggal || "").slice(5);
-        return mdA.localeCompare(mdB);
-      });
-
-      localStorage.setItem(KEY_ULTAH, JSON.stringify(dataUltah));
-      batalEditUltah();
-      renderUltah();
+      btn.disabled = false;
+      btn.textContent = "Simpan ke Google Sheets";
     }
 
-    function editUltah(id) {
-      const item = dataUltah.find(function(u) { return u.id === id; });
+    function editUltah(sheetRow) {
+      const item = dataUltah.find(function(u) { return u.sheetRow === sheetRow; });
       if (!item) return;
-      document.getElementById("ultah-edit-id").value = item.id;
+      document.getElementById("ultah-edit-row").value = item.sheetRow;
       document.getElementById("ultah-nama").value = item.nama;
       document.getElementById("ultah-tanggal").value = item.tanggal;
       document.getElementById("ultah-form-title").textContent = "Edit Data Ulang Tahun Jemaat";
@@ -1174,18 +1340,25 @@
     }
 
     function batalEditUltah() {
-      document.getElementById("ultah-edit-id").value = "";
+      document.getElementById("ultah-edit-row").value = "";
       document.getElementById("ultah-nama").value = "";
       document.getElementById("ultah-tanggal").value = "";
-      document.getElementById("ultah-form-title").textContent = "+ Tambah / Edit Ulang Tahun Jemaat (Mode Admin)";
+      document.getElementById("ultah-form-title").textContent = "+ Tambah / Edit Ulang Tahun Jemaat ke Google Sheets (Mode Admin)";
       document.getElementById("btn-batal-ultah").style.display = "none";
     }
 
-    function hapusUltah(id) {
-      if (!confirm("Hapus data ulang tahun jemaat ini?")) return;
-      dataUltah = dataUltah.filter(function(item) { return item.id !== id; });
-      localStorage.setItem(KEY_ULTAH, JSON.stringify(dataUltah));
-      renderUltah();
+    async function hapusUltah(sheetRow) {
+      if (!confirm("Hapus data ulang tahun jemaat ini dari Google Sheets?")) return;
+      const sukses = await kirimKeGoogleSheets({
+        action: "deleteUltah",
+        sandi: SANDI_ADMIN,
+        row: sheetRow
+      });
+      if (sukses) {
+        dataUltah = dataUltah.filter(function(item) { return item.sheetRow !== sheetRow; });
+        renderUltah();
+        setTimeout(loadUltahFromSheet, 3500);
+      }
     }
 
     function renderUltah() {
@@ -1193,19 +1366,25 @@
       tbody.innerHTML = "";
 
       if (dataUltah.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#64748b;">Belum ada data ulang tahun yang diisi.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#64748b;">Belum ada data ulang tahun yang diisi di Google Sheets.</td></tr>';
         return;
       }
 
-      dataUltah.forEach(function(item, index) {
+      const sorted = [...dataUltah].sort(function(a, b) {
+        const mdA = (a.tanggal || "").slice(5);
+        const mdB = (b.tanggal || "").slice(5);
+        return mdA.localeCompare(mdB);
+      });
+
+      sorted.forEach(function(item, index) {
         const tr = document.createElement("tr");
         tr.innerHTML =
           "<td>" + (index + 1) + "</td>" +
           "<td><strong>" + item.nama + "</strong></td>" +
-          "<td>" + formatTanggalUltahIndo(item.tanggal) + "</td>" +
+          "<td>" + formatTanggalUltahIndo(item.tanggal || item.rawTanggal) + "</td>" +
           "<td class='admin-col'>" +
-            "<button type='button' class='btn-edit-sm' onclick='editUltah(" + item.id + ")'>Edit</button>" +
-            "<button type='button' class='btn-danger-sm' onclick='hapusUltah(" + item.id + ")'>Hapus</button>" +
+            "<button type='button' class='btn-edit-sm' onclick='editUltah(" + item.sheetRow + ")'>Edit</button>" +
+            "<button type='button' class='btn-danger-sm' onclick='hapusUltah(" + item.sheetRow + ")'>Hapus</button>" +
           "</td>";
         tbody.appendChild(tr);
       });
@@ -1213,9 +1392,7 @@
 
     // Inisialisasi awal saat web dibuka
     setTodayDate();
-    updateDropdownTahun();
-    renderKas();
-    renderUltah();
+    loadAllFromSheets();
   </script>
 </body>
 </html>
